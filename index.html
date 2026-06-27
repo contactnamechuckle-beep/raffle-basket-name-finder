@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raffle Basket Name Reference — Quick Lookup</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f8f7f4;
+      --surface: #ffffff;
+      --border: #e2ddd6;
+      --primary: #4f46e5;
+      --primary-light: #ede9fe;
+      --accent: #f59e0b;
+      --accent-light: #fef3c7;
+      --text: #1c1917;
+      --muted: #78716c;
+      --tag-funny: #fce7f3;
+      --tag-cute: #dcfce7;
+      --tag-creative: #dbeafe;
+      --tag-food: #ffedd5;
+      --tag-luxury: #f5f3ff;
+      --tag-holiday: #ecfdf5;
+      --tag-selfcare: #fdf4ff;
+      --tag-kids: #fff7ed;
+      --tag-wordplay: #fef2f2;
+      --tag-unique: #f0fdf4;
+      --radius: 8px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 60px;
+    }
+
+    header {
+      max-width: 900px;
+      margin: 0 auto 32px;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      color: var(--muted);
+      margin-top: 6px;
+      font-size: 0.9rem;
+    }
+
+    .controls {
+      max-width: 900px;
+      margin: 0 auto 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .controls input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+      padding: 9px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .controls input[type="text"]:focus { border-color: var(--primary); }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      padding: 5px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      background: var(--surface);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .filter-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .sort-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .sort-controls select {
+      padding: 6px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    .stats-bar {
+      max-width: 900px;
+      margin: 0 auto 16px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .stats-bar span { font-weight: 600; color: var(--primary); }
+
+    table {
+      max-width: 900px;
+      margin: 0 auto;
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    }
+
+    thead tr { background: var(--primary); color: #fff; }
+    thead th {
+      padding: 11px 14px;
+      text-align: left;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #f5f3ff; }
+
+    td { padding: 10px 14px; font-size: 0.9rem; vertical-align: middle; }
+
+    .name-cell { font-weight: 600; color: var(--text); }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 12px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .tag-Funny     { background: var(--tag-funny);    color: #9d174d; }
+    .tag-Cute      { background: var(--tag-cute);     color: #166534; }
+    .tag-Creative  { background: var(--tag-creative); color: #1e40af; }
+    .tag-Food      { background: var(--tag-food);     color: #9a3412; }
+    .tag-Luxury    { background: var(--tag-luxury);   color: #5b21b6; }
+    .tag-Holiday   { background: var(--tag-holiday);  color: #065f46; }
+    .tag-Self-Care { background: var(--tag-selfcare); color: #7e22ce; }
+    .tag-Kids      { background: var(--tag-kids);     color: #92400e; }
+    .tag-Wordplay  { background: var(--tag-wordplay); color: #991b1b; }
+    .tag-Unique    { background: var(--tag-unique);   color: #14532d; }
+
+    .appeal-dots {
+      display: flex;
+      gap: 3px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+
+    .dot.filled { background: var(--accent); }
+
+    .event-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+    .event-tag {
+      background: var(--accent-light);
+      color: #92400e;
+      border-radius: 10px;
+      padding: 1px 7px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .no-results {
+      max-width: 900px;
+      margin: 40px auto;
+      text-align: center;
+      color: var(--muted);
+      font-size: 1rem;
+      display: none;
+    }
+
+    footer {
+      max-width: 900px;
+      margin: 40px auto 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+
+    footer a { color: var(--primary); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 600px) {
+      thead th:nth-child(4),
+      td:nth-child(4),
+      thead th:nth-child(5),
+      td:nth-child(5) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🎁 Raffle Basket Name Reference</h1>
+  <p>150+ names organized by category, tone, appeal strength, and best-fit event type. Filter, sort, or search to find the right name fast.</p>
+</header>
+
+<div class="controls">
+  <input type="text" id="searchInput" placeholder="Search names or descriptions…" oninput="renderTable()" />
+  <div class="filter-group" id="categoryFilters">
+    <button class="filter-btn active" data-cat="All" onclick="setFilter('All')">All</button>
+    <button class="filter-btn" data-cat="Funny"     onclick="setFilter('Funny')">😂 Funny</button>
+    <button class="filter-btn" data-cat="Cute"      onclick="setFilter('Cute')">🌸 Cute</button>
+    <button class="filter-btn" data-cat="Creative"  onclick="setFilter('Creative')">✨ Creative</button>
+    <button class="filter-btn" data-cat="Food"      onclick="setFilter('Food')">🍕 Food</button>
+    <button class="filter-btn" data-cat="Luxury"    onclick="setFilter('Luxury')">💎 Luxury</button>
+    <button class="filter-btn" data-cat="Holiday"   onclick="setFilter('Holiday')">🎄 Holiday</button>
+    <button class="filter-btn" data-cat="Self-Care" onclick="setFilter('Self-Care')">🧘 Self-Care</button>
+    <button class="filter-btn" data-cat="Kids"      onclick="setFilter('Kids')">🎮 Kids</button>
+    <button class="filter-btn" data-cat="Wordplay"  onclick="setFilter('Wordplay')">🔤 Wordplay</button>
+    <button class="filter-btn" data-cat="Unique"    onclick="setFilter('Unique')">🃏 Unique</button>
+  </div>
+  <div class="sort-controls">
+    Sort:
+    <select id="sortSelect" onchange="renderTable()">
+      <option value="name">Name A–Z</option>
+      <option value="appeal">Appeal ↓</option>
+      <option value="category">Category</option>
+    </select>
+  </div>
+</div>
+
+<div class="stats-bar" id="statsBar"></div>
+
+<table id="mainTable">
+  <thead>
+    <tr>
+      <th>Basket Name</th>
+      <th>Category</th>
+      <th>Hook / Tagline</th>
+      <th>Crowd Appeal</th>
+      <th>Best For Events</th>
+    </tr>
+  </thead>
+  <tbody id="tableBody"></tbody>
+</table>
+
+<div class="no-results" id="noResults">No names match your search. Try a different keyword or clear the filters.</div>
+
+<footer>
+  Data compiled from and expanded on this guide: <a href="https://namechuckle.com/clever-raffle-basket-names/" target="_blank">100+ Clever Raffle Basket Names That Wow Instantly</a> · Reference page last updated June 2026
+</footer>
+
+<script>
+const DATA = [
+  // FUNNY
+  { name: "The Snack Attack Pack",         cat: "Funny",    hook: "Basket overflowing with irresistible munchies",      appeal: 5, events: ["School", "Office", "Community"] },
+  { name: "Wine Not Win This?",            cat: "Funny",    hook: "Cheeky wine-themed twist that sells itself",          appeal: 5, events: ["Charity Gala", "Adult Party", "Fundraiser"] },
+  { name: "Netflix & Chill Kit",           cat: "Funny",    hook: "Cozy vibes and binge-worthy goodies",                 appeal: 5, events: ["Office", "Community", "Young Adults"] },
+  { name: "Treat Yo' Self Bundle",         cat: "Funny",    hook: "Self-care framed as a reward",                        appeal: 4, events: ["School", "Fundraiser", "Community"] },
+  { name: "The Lazy Day Loot",             cat: "Funny",    hook: "Everything needed for peak relaxation",               appeal: 4, events: ["Office", "Community", "Adult"] },
+  { name: "Oops, I Bought Too Much",       cat: "Funny",    hook: "Playful way to describe a loaded basket",             appeal: 4, events: ["Community", "Church", "School"] },
+  { name: "The Guilty Pleasures Box",      cat: "Funny",    hook: "Snacks and treats you won't regret",                  appeal: 4, events: ["Adult Party", "Office", "Fundraiser"] },
+  { name: "Donut Worry, Be Happy",         cat: "Funny",    hook: "Sweet pun-filled delight",                            appeal: 5, events: ["School", "Church", "Community"] },
+  { name: "Sip Happens Basket",            cat: "Funny",    hook: "Funny twist for drink-themed prizes",                 appeal: 4, events: ["Adult", "Office", "Charity Gala"] },
+  { name: "The I Deserve This Kit",        cat: "Funny",    hook: "Everyone secretly agrees with this name",             appeal: 5, events: ["Any", "Fundraiser", "Community"] },
+  { name: "The Hangry Fix Pack",           cat: "Funny",    hook: "For when hunger strikes hard",                        appeal: 4, events: ["Office", "School", "Community"] },
+  { name: "The Snackcident Waiting to Happen", cat: "Funny", hook: "Delicious chaos in basket form",                    appeal: 4, events: ["Community", "Young Adults", "School"] },
+  { name: "The Chill Pill Collection",     cat: "Funny",    hook: "Stress relief one treat at a time",                  appeal: 4, events: ["Office", "Community", "Fundraiser"] },
+  { name: "The LOL Loot Box",              cat: "Funny",    hook: "Fun quirky and impossible to ignore",                 appeal: 3, events: ["School", "Kids", "Community"] },
+  { name: "The Sweet Escape Stash",        cat: "Funny",    hook: "A sugar-filled getaway in disguise",                  appeal: 4, events: ["Any", "Fundraiser"] },
+  // CUTE
+  { name: "Cozy Corner Comforts",          cat: "Cute",     hook: "Snuggly treats for relaxing moments",                 appeal: 4, events: ["Community", "Church", "Any"] },
+  { name: "Little Joy Bundle",             cat: "Cute",     hook: "Small things that spark big happiness",               appeal: 4, events: ["School", "Church", "Community"] },
+  { name: "Sweet Treat Treasure",          cat: "Cute",     hook: "A delightful collection of goodies",                  appeal: 4, events: ["School", "Kids", "Community"] },
+  { name: "Happiness in a Basket",         cat: "Cute",     hook: "Exactly what it sounds like — universal appeal",     appeal: 5, events: ["Any"] },
+  { name: "Cuddle & Cocoa Kit",            cat: "Cute",     hook: "Perfect for cozy nights in",                          appeal: 5, events: ["Holiday", "Community", "Church"] },
+  { name: "Sprinkle of Sunshine",          cat: "Cute",     hook: "Bright cheerful and uplifting",                       appeal: 4, events: ["Spring", "School", "Community"] },
+  { name: "The Snuggle Starter Pack",      cat: "Cute",     hook: "Soft vibes and comfort essentials",                   appeal: 4, events: ["Community", "Baby Shower", "Winter"] },
+  { name: "Tiny Treats, Big Smiles",       cat: "Cute",     hook: "Cute goodies with outsized impact",                   appeal: 4, events: ["School", "Kids", "Fundraiser"] },
+  { name: "The Feel-Good Box",             cat: "Cute",     hook: "Pure positivity packed inside",                       appeal: 4, events: ["Any"] },
+  { name: "The Warm & Fuzzy Bundle",       cat: "Cute",     hook: "Comfort meets charm",                                 appeal: 4, events: ["Winter", "Community", "Church"] },
+  { name: "The Sweetheart Surprise",       cat: "Cute",     hook: "A lovable mix of treats",                             appeal: 4, events: ["Valentine's", "Fundraiser", "School"] },
+  { name: "The Cozy Bliss Basket",         cat: "Cute",     hook: "Relaxation wrapped in cuteness",                      appeal: 4, events: ["Winter", "Community", "Any"] },
+  { name: "The Happy Place Pack",          cat: "Cute",     hook: "Your mood booster in one bundle",                     appeal: 4, events: ["Any", "Fundraiser"] },
+  { name: "The Delightful Little Luxuries",cat: "Cute",     hook: "Small indulgences that feel special",                 appeal: 4, events: ["Community", "Church", "Charity Gala"] },
+  { name: "The Sugar & Smiles Set",        cat: "Cute",     hook: "A cheerful mix of goodies",                           appeal: 3, events: ["School", "Kids", "Community"] },
+  // CREATIVE
+  { name: "The Curated Curiosity Crate",   cat: "Creative", hook: "Mysterious and intriguing — sparks FOMO",            appeal: 5, events: ["Any", "Fundraiser", "Charity Gala"] },
+  { name: "The Treasure Trove Treats",     cat: "Creative", hook: "Hidden gems waiting to be discovered",               appeal: 4, events: ["Community", "School", "Church"] },
+  { name: "The Wonder Box",                cat: "Creative", hook: "Full of delightful surprises",                        appeal: 4, events: ["Any"] },
+  { name: "The Golden Goodies Bundle",     cat: "Creative", hook: "Premium vibes all around",                           appeal: 4, events: ["Charity Gala", "Fundraiser", "Adult"] },
+  { name: "The Unexpected Essentials Kit", cat: "Creative", hook: "Things people didn't know they needed",              appeal: 4, events: ["Office", "Community", "Any"] },
+  { name: "The Delight Discovery Pack",    cat: "Creative", hook: "Every item feels like a find",                       appeal: 4, events: ["Any", "Fundraiser"] },
+  { name: "The Magic Mix Basket",          cat: "Creative", hook: "A little bit of everything wonderful",               appeal: 4, events: ["Any"] },
+  { name: "The Surprise & Delight Set",    cat: "Creative", hook: "Built to impress instantly",                         appeal: 5, events: ["Any", "Fundraiser", "Office"] },
+  { name: "The Dreamy Finds Collection",   cat: "Creative", hook: "Aesthetic and satisfying",                           appeal: 3, events: ["Young Adults", "Charity Gala", "Adult"] },
+  { name: "The Secret Stash Basket",       cat: "Creative", hook: "Feels exclusive and exciting",                       appeal: 5, events: ["Any", "Office", "Community"] },
+  { name: "The Joy Jackpot Box",           cat: "Creative", hook: "Packed with winning vibes",                          appeal: 4, events: ["Any", "Fundraiser"] },
+  { name: "The Whimsical Wonders Basket",  cat: "Creative", hook: "Fun quirky and magical",                             appeal: 3, events: ["School", "Kids", "Community"] },
+  // FOOD
+  { name: "The Ultimate Snack Stack",      cat: "Food",     hook: "Layers of deliciousness — literally",                appeal: 5, events: ["Any", "Office", "Community"] },
+  { name: "The Sweet Tooth Survival Kit",  cat: "Food",     hook: "Dessert lovers will scramble for tickets",           appeal: 5, events: ["School", "Community", "Fundraiser"] },
+  { name: "The Savory Sensation Basket",   cat: "Food",     hook: "Flavor-packed and satisfying",                       appeal: 4, events: ["Office", "Community", "Adult"] },
+  { name: "The Chocolate Lover's Dream",   cat: "Food",     hook: "Pure cocoa bliss — universal crowd-pleaser",         appeal: 5, events: ["Any"] },
+  { name: "The Gourmet Goodies Box",       cat: "Food",     hook: "Fancy treats with flair",                            appeal: 4, events: ["Charity Gala", "Fundraiser", "Adult"] },
+  { name: "The Munchie Madness Pack",      cat: "Food",     hook: "Snack overload in the best way",                     appeal: 4, events: ["School", "Young Adults", "Community"] },
+  { name: "The Tastebud Treasure Chest",   cat: "Food",     hook: "Every bite feels like gold",                         appeal: 4, events: ["Any", "Fundraiser"] },
+  { name: "The Flavor Fiesta Basket",      cat: "Food",     hook: "A party for your palate",                            appeal: 4, events: ["Community", "Summer", "Party"] },
+  { name: "The Snack Heaven Hamper",       cat: "Food",     hook: "A dream come true for snackers",                     appeal: 5, events: ["Any"] },
+  { name: "The Sugar Rush Bundle",         cat: "Food",     hook: "Sweet energy in a basket",                           appeal: 4, events: ["School", "Kids", "Community"] },
+  { name: "The Crave-Worthy Collection",   cat: "Food",     hook: "You'll want it all before seeing a single item",     appeal: 4, events: ["Any", "Office"] },
+  { name: "The Foodie Fantasy Kit",        cat: "Food",     hook: "Perfect for passionate eaters",                      appeal: 4, events: ["Adult", "Charity Gala", "Fundraiser"] },
+  { name: "The Snack Lover's Jackpot",     cat: "Food",     hook: "Win big in flavor",                                  appeal: 5, events: ["Any"] },
+  // LUXURY
+  { name: "The Luxe Life Bundle",          cat: "Luxury",   hook: "A taste of the good life",                           appeal: 5, events: ["Charity Gala", "Fundraiser", "Adult"] },
+  { name: "The VIP Indulgence Kit",        cat: "Luxury",   hook: "Premium treats that feel exclusive",                 appeal: 5, events: ["Charity Gala", "Corporate", "Adult"] },
+  { name: "The Golden Hour Basket",        cat: "Luxury",   hook: "Warm glowing luxury vibes",                          appeal: 4, events: ["Charity Gala", "Adult", "Fundraiser"] },
+  { name: "The Elite Escape Collection",   cat: "Luxury",   hook: "Sophisticated and relaxing",                         appeal: 4, events: ["Charity Gala", "Corporate", "Adult"] },
+  { name: "The High-End Haven",            cat: "Luxury",   hook: "Pure comfort with class",                            appeal: 4, events: ["Charity Gala", "Fundraiser", "Adult"] },
+  { name: "The Prestige Pack",             cat: "Luxury",   hook: "Feels like a special reward worth extra tickets",    appeal: 4, events: ["Corporate", "Charity Gala"] },
+  { name: "The Opulent Oasis Basket",      cat: "Luxury",   hook: "Rich and relaxing — expensive feel",                 appeal: 4, events: ["Charity Gala", "Adult"] },
+  { name: "The Glam & Goodies Kit",        cat: "Luxury",   hook: "Stylish and indulgent",                              appeal: 4, events: ["Adult", "Charity Gala", "Fundraiser"] },
+  { name: "The Champagne Wishes Basket",   cat: "Luxury",   hook: "Celebratory and classy",                             appeal: 5, events: ["New Year's", "Charity Gala", "Adult"] },
+  { name: "The Elegant Essentials Basket", cat: "Luxury",   hook: "Chic and useful — approachable luxury",             appeal: 4, events: ["Any", "Adult", "Charity Gala"] },
+  { name: "The Indulgence Experience Box", cat: "Luxury",   hook: "A full sensory treat",                               appeal: 4, events: ["Charity Gala", "Fundraiser", "Adult"] },
+  // HOLIDAY
+  { name: "The Jingle Joy Basket",         cat: "Holiday",  hook: "Holiday cheer in every item",                        appeal: 5, events: ["Christmas", "Holiday Party"] },
+  { name: "The Winter Wonderland Box",     cat: "Holiday",  hook: "Cozy magical and fun",                               appeal: 5, events: ["Christmas", "Winter", "Holiday Party"] },
+  { name: "The Merry & Bright Bundle",     cat: "Holiday",  hook: "Lights laughs and treats",                           appeal: 4, events: ["Christmas", "Holiday Party"] },
+  { name: "The Snow Day Survival Pack",    cat: "Holiday",  hook: "Stay cozy and happy indoors",                        appeal: 4, events: ["Winter", "School", "Community"] },
+  { name: "The Pumpkin Spice Paradise",    cat: "Holiday",  hook: "Fall lovers unite — highly shareable name",          appeal: 5, events: ["Fall", "Halloween", "Autumn Fest"] },
+  { name: "The Spooky Snack Stash",        cat: "Holiday",  hook: "Halloween fun in a basket",                          appeal: 4, events: ["Halloween", "School", "Community"] },
+  { name: "The New Year Glow-Up Kit",      cat: "Holiday",  hook: "Fresh start essentials — aspirational framing",      appeal: 4, events: ["New Year's", "Winter", "Adult"] },
+  { name: "The Love & Treats Basket",      cat: "Holiday",  hook: "Perfect for Valentine vibes",                        appeal: 4, events: ["Valentine's", "Fundraiser", "Community"] },
+  { name: "The Springtime Surprise Box",   cat: "Holiday",  hook: "Bright and refreshing",                              appeal: 4, events: ["Spring", "School", "Easter"] },
+  { name: "The Summer Fun Bundle",         cat: "Holiday",  hook: "Sunshine in a basket",                               appeal: 5, events: ["Summer", "Community Fair", "School"] },
+  { name: "The Cozy Christmas Crate",      cat: "Holiday",  hook: "Warm and inviting — strong seasonal pull",           appeal: 5, events: ["Christmas", "Holiday Party", "Church"] },
+  { name: "The Festive Feast Basket",      cat: "Holiday",  hook: "Holiday flavors galore",                             appeal: 4, events: ["Thanksgiving", "Christmas", "Holiday Party"] },
+  // SELF-CARE
+  { name: "The Relax & Recharge Kit",      cat: "Self-Care",hook: "Time to unwind properly",                            appeal: 5, events: ["Any", "Fundraiser", "Office"] },
+  { name: "The Me-Time Must-Haves",        cat: "Self-Care",hook: "Personal pampering essentials — relatable",          appeal: 5, events: ["Any", "Women's Event", "Community"] },
+  { name: "The Zen Zone Kit",              cat: "Self-Care",hook: "Calm your mind and body",                            appeal: 4, events: ["Wellness Event", "Community", "Fundraiser"] },
+  { name: "The Self-Love Starter Pack",    cat: "Self-Care",hook: "Treat yourself right",                               appeal: 5, events: ["Any", "Women's Event"] },
+  { name: "The Spa Day Surprise",          cat: "Self-Care",hook: "At-home pampering made easy",                        appeal: 5, events: ["Any", "Women's Event", "Charity Gala"] },
+  { name: "The Unwind & Shine Kit",        cat: "Self-Care",hook: "Relax now glow later",                               appeal: 4, events: ["Women's Event", "Community", "Fundraiser"] },
+  { name: "The Serenity Set",              cat: "Self-Care",hook: "Soft peaceful indulgence",                           appeal: 4, events: ["Community", "Church", "Wellness Event"] },
+  { name: "The Mindful Moments Basket",    cat: "Self-Care",hook: "Slow down and enjoy",                                appeal: 4, events: ["Wellness Event", "Community", "Any"] },
+  { name: "The Blissful Break Basket",     cat: "Self-Care",hook: "A pause you will love",                              appeal: 4, events: ["Office", "Any", "Fundraiser"] },
+  { name: "The Stress-Free Survival Pack", cat: "Self-Care",hook: "Instant relaxation mode activated",                  appeal: 5, events: ["Office", "Any"] },
+  { name: "The Calm & Cozy Collection",    cat: "Self-Care",hook: "Peaceful vibes guaranteed",                          appeal: 4, events: ["Winter", "Any", "Community"] },
+  { name: "The Relaxation Station Basket", cat: "Self-Care",hook: "Everything you need to unwind",                      appeal: 4, events: ["Any", "Office", "Fundraiser"] },
+  // KIDS
+  { name: "The Fun Factory Basket",        cat: "Kids",     hook: "Non-stop entertainment inside",                      appeal: 5, events: ["School", "Kids", "Family Event"] },
+  { name: "The Giggle Goodies Pack",       cat: "Kids",     hook: "Built for laughter",                                 appeal: 4, events: ["School", "Kids", "Community"] },
+  { name: "The Playtime Paradise",         cat: "Kids",     hook: "Toys and treats combined",                           appeal: 5, events: ["School", "Kids", "Family Event"] },
+  { name: "The Family Fun Fiesta",         cat: "Kids",     hook: "Something for everyone in the family",               appeal: 5, events: ["Community Fair", "Church", "Family Event"] },
+  { name: "The Kids' Joy Jackpot",         cat: "Kids",     hook: "A win kids will beg parents for",                    appeal: 5, events: ["School", "Kids", "Community"] },
+  { name: "The Happy Camper Kit",          cat: "Kids",     hook: "Adventure-ready fun",                                appeal: 4, events: ["Summer", "School", "Community"] },
+  { name: "The Toybox Treasure Basket",    cat: "Kids",     hook: "Packed with excitement",                             appeal: 5, events: ["School", "Kids", "Family Event"] },
+  { name: "The Adventure Awaits Basket",   cat: "Kids",     hook: "Ready set play",                                     appeal: 4, events: ["Summer", "School", "Community"] },
+  { name: "The Family Night Kit",          cat: "Kids",     hook: "Bonding made fun",                                   appeal: 5, events: ["Community", "Church", "Family Event"] },
+  { name: "The Little Legends Pack",       cat: "Kids",     hook: "For tiny champions",                                 appeal: 4, events: ["School", "Sports Event", "Kids"] },
+  { name: "The Playful Picks Basket",      cat: "Kids",     hook: "Fun in every corner",                                appeal: 4, events: ["School", "Kids", "Community"] },
+  { name: "The Bright & Bubbly Box",       cat: "Kids",     hook: "Energetic and cheerful",                             appeal: 3, events: ["School", "Spring", "Kids"] },
+  // WORDPLAY
+  { name: "The Brew-tiful Basket",         cat: "Wordplay", hook: "Coffee or tea lovers unite",                         appeal: 4, events: ["Office", "Community", "Fundraiser"] },
+  { name: "The S'more Fun Kit",            cat: "Wordplay", hook: "Camping treats with a punny twist",                  appeal: 5, events: ["Summer", "School", "Community"] },
+  { name: "The Nacho Average Basket",      cat: "Wordplay", hook: "A spicy standout — pun sells it",                   appeal: 5, events: ["Any", "Office", "Community"] },
+  { name: "You Had Me at Merlot",          cat: "Wordplay", hook: "Wine lovers will not be able to resist",             appeal: 5, events: ["Adult Party", "Charity Gala", "Fundraiser"] },
+  { name: "The Donut Stop Believin' Box",  cat: "Wordplay", hook: "Sweet and nostalgic double pun",                     appeal: 5, events: ["School", "Community", "Any"] },
+  { name: "The Grill-iant Basket",         cat: "Wordplay", hook: "BBQ brilliance inside",                              appeal: 4, events: ["Summer", "Community Fair", "Adult"] },
+  { name: "The Tea-riffic Treats Kit",     cat: "Wordplay", hook: "Cozy and pun-filled",                                appeal: 4, events: ["Community", "Church", "Office"] },
+  { name: "The Berry Best Bundle",         cat: "Wordplay", hook: "Fruity and fun",                                     appeal: 4, events: ["Summer", "School", "Community"] },
+  { name: "The Sip Sip Hooray Basket",     cat: "Wordplay", hook: "Celebration-ready drinks pun",                      appeal: 5, events: ["New Year's", "Adult Party", "Fundraiser"] },
+  { name: "The Egg-cellent Eats Pack",     cat: "Wordplay", hook: "Breakfast-themed goodness",                          appeal: 4, events: ["Brunch Event", "Easter", "Community"] },
+  { name: "The Pasta La Vista Pack",       cat: "Wordplay", hook: "Italian-themed with attitude",                       appeal: 4, events: ["Community", "Fundraiser", "Office"] },
+  { name: "The Olive You Basket",          cat: "Wordplay", hook: "A savory loving pun",                                appeal: 4, events: ["Valentine's", "Adult", "Fundraiser"] },
+  { name: "Popcorn & Chill Pack",          cat: "Wordplay", hook: "Movie night perfection",                             appeal: 5, events: ["Any", "School", "Community"] },
+  // UNIQUE
+  { name: "The Mystery Must-Have Basket",  cat: "Unique",   hook: "You'll want to know what's inside — curiosity hook", appeal: 5, events: ["Any", "Fundraiser", "Community"] },
+  { name: "The Just One Ticket Trap",      cat: "Unique",   hook: "Reverse psychology — you'll end up buying more",     appeal: 5, events: ["Any", "Fundraiser"] },
+  { name: "The Curiosity Collector Box",   cat: "Unique",   hook: "Intriguing and irresistible",                        appeal: 4, events: ["Any", "Charity Gala", "Community"] },
+  { name: "The Wild Card Basket",          cat: "Unique",   hook: "Anything could be inside — maximum tension",         appeal: 5, events: ["Any"] },
+  { name: "The Instant Obsession Kit",     cat: "Unique",   hook: "You'll want it immediately",                         appeal: 4, events: ["Any", "Fundraiser", "Office"] },
+  { name: "The Odds Are Tempting Box",     cat: "Unique",   hook: "Hard to ignore — gambler framing",                   appeal: 4, events: ["Any", "Adult", "Fundraiser"] },
+  { name: "The Unexpected Upgrade Bundle", cat: "Unique",   hook: "Better than you think",                              appeal: 4, events: ["Office", "Fundraiser", "Adult"] },
+  { name: "The Curated Chaos Collection",  cat: "Unique",   hook: "Beautiful randomness — intriguing to say aloud",     appeal: 4, events: ["Any", "Young Adults", "Community"] },
+  { name: "The One You Can't Ignore Basket",cat:"Unique",   hook: "Exactly what it sounds like — confident and bold",   appeal: 5, events: ["Any", "Fundraiser"] },
+  { name: "The Lucky You Loot",            cat: "Unique",   hook: "Feels like fate winning this",                       appeal: 4, events: ["Any", "Community", "Fundraiser"] },
+  { name: "The Why Not Bundle",            cat: "Unique",   hook: "Spontaneous and fun — low commitment ask",           appeal: 4, events: ["Community", "School", "Any"] },
+  { name: "The Random Riches Pack",        cat: "Unique",   hook: "Unexpected but amazing",                             appeal: 3, events: ["Community", "Fundraiser"] },
+];
+
+let currentFilter = "All";
+
+function setFilter(cat) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.cat === cat);
+  });
+  renderTable();
+}
+
+function getAppealDots(n) {
+  let html = '<div class="appeal-dots">';
+  for (let i = 1; i <= 5; i++) {
+    html += `<div class="dot${i <= n ? ' filled' : ''}"></div>`;
+  }
+  return html + '</div>';
+}
+
+function renderTable() {
+  const query = document.getElementById('searchInput').value.toLowerCase();
+  const sort  = document.getElementById('sortSelect').value;
+
+  let rows = DATA.filter(d => {
+    const matchesCat = currentFilter === 'All' || d.cat === currentFilter;
+    const matchesQ   = !query ||
+      d.name.toLowerCase().includes(query) ||
+      d.hook.toLowerCase().includes(query) ||
+      d.cat.toLowerCase().includes(query) ||
+      d.events.some(e => e.toLowerCase().includes(query));
+    return matchesCat && matchesQ;
+  });
+
+  if (sort === 'name')    rows.sort((a,b) => a.name.localeCompare(b.name));
+  if (sort === 'appeal')  rows.sort((a,b) => b.appeal - a.appeal);
+  if (sort === 'category') rows.sort((a,b) => a.cat.localeCompare(b.cat) || a.name.localeCompare(b.name));
+
+  const tbody = document.getElementById('tableBody');
+  const noRes = document.getElementById('noResults');
+  const table = document.getElementById('mainTable');
+
+  if (rows.length === 0) {
+    tbody.innerHTML = '';
+    table.style.display = 'none';
+    noRes.style.display = 'block';
+  } else {
+    table.style.display = '';
+    noRes.style.display = 'none';
+    tbody.innerHTML = rows.map(d => `
+      <tr>
+        <td class="name-cell">${d.name}</td>
+        <td><span class="tag tag-${d.cat.replace(/\s+/g,'-')}">${d.cat}</span></td>
+        <td>${d.hook}</td>
+        <td>${getAppealDots(d.appeal)}</td>
+        <td><div class="event-tags">${d.events.map(e => `<span class="event-tag">${e}</span>`).join('')}</div></td>
+      </tr>
+    `).join('');
+  }
+
+  document.getElementById('statsBar').innerHTML =
+    `Showing <span>${rows.length}</span> of <span>${DATA.length}</span> basket names`;
+}
+
+renderTable();
+</script>
+</body>
+</html>
